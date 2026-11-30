@@ -21,6 +21,7 @@ export type ErpGebruiker = {
   naam: string;
   email: string;
   actief: boolean;
+  magBestellen: boolean;
   rollen: string[];
   eigenaar: boolean;
   organisaties: Array<{ id: string; naam: string; rol: string }>;
@@ -43,7 +44,8 @@ export async function haalErpGebruikerMetSessie(session: string | undefined): Pr
     });
     if (!response.ok) return null;
     const data = await response.json();
-    return data?.gebruiker?.id ? data.gebruiker as ErpGebruiker : null;
+    if (!data?.gebruiker?.id || data.gebruiker.magBestellen !== true) return null;
+    return data.gebruiker as ErpGebruiker;
   } catch {
     return null;
   }
