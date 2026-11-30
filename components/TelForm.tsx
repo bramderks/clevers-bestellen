@@ -18,7 +18,7 @@ import { opslaanBestelling } from "@/lib/tellen/opslaanBestelling";
 
 interface Props { vestiging: Vestiging; }
 
-function normaliseerNaam(waarde: string) { return waarde.trim().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("nl-NL").replace(/[^a-z0-9]+/g, " ").replace(/\\s+/g, " ").trim(); }
+function normaliseerNaam(waarde: string) { return waarde.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("nl-NL").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim(); }
 
 export default function TelForm({ vestiging }: Props) {
   const router = useRouter();
