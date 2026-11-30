@@ -11,7 +11,7 @@ function isPubliekPad(pathname: string) {
   }
 
   // Static assets (including the manifest and service worker) do not need a session.
-  return /\\.(?:avif|css|gif|ico|jpe?g|js|json|map|png|svg|txt|webmanifest|webp|woff2?|ttf)$/i.test(pathname);
+  return /\.(?:avif|css|gif|ico|jpe?g|js|json|map|png|svg|txt|webmanifest|webp|woff2?|ttf)$/i.test(pathname);
 }
 
 function userIdUitSessie(session: string | undefined, secret: string | undefined): string | null {
@@ -96,7 +96,7 @@ export async function middleware(request: NextRequest) {
 
   const session = request.cookies.get("clevers_session")?.value;
   const secret = process.env.CLEVERS_BESTELLEN_INTEGRATION_SECRET;
-  const baseUrl = process.env.CLEVERS_ERP_BASE_URL?.replace(/\\/+$/, "");
+  const baseUrl = process.env.CLEVERS_ERP_BASE_URL?.replace(/\/+$/, "");
 
   if (!secret || !baseUrl) {
     return antwoordNietToegestaan(request, 503, "De koppeling met Clevers ERP is tijdelijk niet beschikbaar.", false);
