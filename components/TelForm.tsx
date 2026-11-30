@@ -55,6 +55,7 @@ export default function TelForm({ vestiging }: Props) {
     let actief = true;
     setMinimumenLaden(true);
     setMinimumenFout("");
+    setMinimumen({});
     fetch(`/api/integraties/erp-voorraad?vestiging=${encodeURIComponent(vestiging)}`, { cache: "no-store" })
       .then(async (response) => {
         const data = await response.json();
@@ -141,7 +142,7 @@ export default function TelForm({ vestiging }: Props) {
 
   return (
     <div className="space-y-6">
-      {gebruikerLaden ? (
+      {gebruikerLaden || minimumenLaden ? (
         <div className="rounded-xl border bg-white p-8 text-center text-slate-600">{gebruikerLaden ? "Gebruikersgegevens ophalen uit Clevers ERP..." : "Minimumvoorraden ophalen uit Clevers ERP..."}</div>
       ) : <>
       {minimumenFout && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">De minimumvoorraden konden niet uit het ERP worden geladen. De getoonde besteladviezen zijn niet betrouwbaar en opslaan is geblokkeerd. {minimumenFout}</div>}
