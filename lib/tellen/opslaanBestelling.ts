@@ -32,7 +32,7 @@ export async function opslaanBestelling({
     productNaam: regel.naam,
     productAlternatieveNamen: regel.alternatieveNamen ?? [],
     geteld: regel.geteld,
-    buffer: regel.buffer,
+    minimumVoorraad: regel.minimumVoorraad,
     besteld: regel.bestellen,
     bestelGroep: regel.bestelGroep,
   }));

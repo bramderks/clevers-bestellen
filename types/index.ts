@@ -27,10 +27,10 @@ export interface BestelAdvies {
   bestelGroep: Product["bestelGroep"];
   volgorde: number;
   geteld: number;
-  buffer: number;
+  minimumVoorraad: number;
   bestellen: number;
 }
-export interface BestelRegel { product: Product; geteld: number; buffer: number; bestellen: number; }
+export interface BestelRegel { product: Product; geteld: number; minimumVoorraad: number; bestellen: number; }
 export interface ControleBestelling {
   ijsBestelling: BestelRegel[];
   speciaalsmaken: BestelRegel | null;

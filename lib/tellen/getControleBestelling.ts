@@ -13,7 +13,7 @@ function maakRegel(
   return {
     product,
     geteld: advies.geteld,
-    buffer: advies.buffer,
+    minimumVoorraad: advies.minimumVoorraad,
     bestellen: advies.bestellen,
   };
 }
@@ -49,9 +49,9 @@ export function getControleBestelling(
 
       buffers: {
         roermond:
-          regel.buffer,
+          regel.minimumVoorraad,
         nijmegen:
-          regel.buffer,
+          regel.minimumVoorraad,
       },
 
       telCategorie:

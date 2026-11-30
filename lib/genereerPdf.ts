@@ -15,7 +15,7 @@ interface PdfOpties {
 interface PdfRegel {
   naam: string;
   geteld: number;
-  buffer: number;
+  minimumVoorraad: number;
   bestellen: number;
 }
 
@@ -130,7 +130,7 @@ function sorteerRegels(
     .map((regel) => ({
       naam: regel.naam,
       geteld: regel.geteld,
-      buffer: regel.buffer,
+      minimumVoorraad: regel.minimumVoorraad,
       bestellen: regel.bestellen,
     }));
 }
@@ -190,7 +190,7 @@ function tekenTabel(
       [
         "Product",
         "Geteld",
-        "Buffer",
+        "Minimumvoorraad",
         "Bestellen",
       ],
     ],
@@ -199,7 +199,7 @@ function tekenTabel(
       (regel) => [
         regel.naam,
         regel.geteld,
-        regel.buffer,
+        regel.minimumVoorraad,
         regel.bestellen,
       ]
     ),

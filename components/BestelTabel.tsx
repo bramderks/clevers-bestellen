@@ -41,7 +41,7 @@ export default function BestelTabel({
                 </th>
 
                 <th className="w-24 px-4 py-3 text-right">
-                  Buffer
+                  Minimumvoorraad
                 </th>
 
                 <th className="w-28 px-4 py-3 text-right">
@@ -65,7 +65,7 @@ export default function BestelTabel({
                   </td>
 
                   <td className="px-4 py-3 text-right">
-                    {regel.buffer}
+                    {regel.minimumVoorraad}
                   </td>
 
                   <td className="px-4 py-3 text-right font-bold text-blue-700">

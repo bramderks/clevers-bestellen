@@ -11,7 +11,8 @@ interface BestelRegel {
   productNaam: string;
   productAlternatieveNamen?: string[];
   geteld: number;
-  buffer: number;
+  minimumVoorraad: number;
+  buffer?: number;
   besteld: number;
   bestelGroep: string;
 }
@@ -46,7 +47,7 @@ function valideer(body: RequestBody): string | null {
   for (const regel of body.regels) {
     if (!regel.productNaam?.trim()) return "Een productnaam ontbreekt.";
     if (!Number.isFinite(regel.geteld) || regel.geteld < 0) return `Ongeldige telling voor ${regel.productNaam}.`;
-    if (!Number.isFinite(regel.buffer) || regel.buffer < 0) return `Ongeldige buffer voor ${regel.productNaam}.`;
+    if (!Number.isFinite(regel.minimumVoorraad ?? regel.buffer) || (regel.minimumVoorraad ?? regel.buffer ?? -1) < 0) return `Ongeldige minimumvoorraad voor ${regel.productNaam}.`;
     if (!Number.isFinite(regel.besteld) || regel.besteld < 0) return `Ongeldige bestelling voor ${regel.productNaam}.`;
   }
 
@@ -63,7 +64,7 @@ function maakSynchronisatieId(body: RequestBody): string {
       productId: regel.productId,
       productNaam: regel.productNaam.trim(),
       geteld: regel.geteld,
-      buffer: regel.buffer,
+      minimumVoorraad: regel.minimumVoorraad ?? regel.buffer ?? 0,
       besteld: regel.besteld,
       bestelGroep: regel.bestelGroep,
     })),
@@ -98,7 +99,7 @@ async function synchroniseerMetErp(body: RequestBody): Promise<SynchronisatieRes
           productNaam: regel.productNaam,
           productAlternatieveNamen: regel.productAlternatieveNamen ?? [],
           geteld: regel.geteld,
-          buffer: regel.buffer,
+          minimumVoorraad: regel.minimumVoorraad ?? regel.buffer ?? 0,
           besteld: regel.besteld,
         })),
       }),

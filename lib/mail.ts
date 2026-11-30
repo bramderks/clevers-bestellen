@@ -8,7 +8,7 @@ interface MailRegel {
   productId: string;
   productNaam: string;
   geteld: number;
-  buffer: number;
+  minimumVoorraad: number;
   besteld: number;
   bestelGroep: string;
 }

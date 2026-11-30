@@ -2,14 +2,14 @@
 
 interface Props {
   naam: string;
-  buffer: number;
+  minimumVoorraad: number;
   aantal: number;
   onChange: (waarde: number) => void;
 }
 
 export default function TelRij({
   naam,
-  buffer,
+  minimumVoorraad,
   aantal,
   onChange,
 }: Props) {
@@ -22,14 +22,14 @@ export default function TelRij({
         </div>
 
         <div className="mt-3 grid grid-cols-2 items-end gap-4">
-          {/* Buffer */}
+          {/* Minimumvoorraad */}
           <div>
             <div className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Buffer
+              Minimumvoorraad
             </div>
 
             <div className="mt-1 text-lg font-bold text-slate-700">
-              {buffer}
+              {minimumVoorraad}
             </div>
           </div>
 
@@ -97,7 +97,7 @@ export default function TelRij({
         </div>
 
         <div className="text-center text-base font-semibold text-slate-600">
-          {buffer}
+          {minimumVoorraad}
         </div>
 
         <div className="grid h-11 grid-cols-[44px_minmax(0,1fr)_44px] gap-1">

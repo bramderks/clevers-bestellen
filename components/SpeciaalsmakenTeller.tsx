@@ -7,6 +7,8 @@ interface Props {
   onChange: (waarde: number) => void;
   slagroom: number;
   onSlagroomChange: (waarde: number) => void;
+  minimumSpeciaalsmaken: number;
+  minimumSlagroom: number;
 }
 
 export default function SpeciaalsmakenTeller({
@@ -14,6 +16,8 @@ export default function SpeciaalsmakenTeller({
   onChange,
   slagroom,
   onSlagroomChange,
+  minimumSpeciaalsmaken,
+  minimumSlagroom,
 }: Props) {
   return (
     <section className="rounded-xl bg-white p-5 shadow">
@@ -37,7 +41,7 @@ export default function SpeciaalsmakenTeller({
         </div>
 
         <div className="text-center">
-          Buffer
+          Minimumvoorraad
         </div>
 
         <div className="text-center">
@@ -50,14 +54,14 @@ export default function SpeciaalsmakenTeller({
 
         <TelRij
           naam="Speciaalsmaken"
-          buffer={12}
+          minimumVoorraad={minimumSpeciaalsmaken}
           aantal={waarde}
           onChange={onChange}
         />
 
         <TelRij
           naam="Slagroom"
-          buffer={1}
+          minimumVoorraad={minimumSlagroom}
           aantal={slagroom}
           onChange={onSlagroomChange}
         />

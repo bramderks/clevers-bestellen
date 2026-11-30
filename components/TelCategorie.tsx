@@ -75,7 +75,7 @@ export default function TelCategorie({
         </div>
 
         <div className="text-center">
-          Buffer
+          Minimumvoorraad
         </div>
 
         <div className="text-center">
@@ -91,7 +91,7 @@ export default function TelCategorie({
             <TelRij
               key={product.id}
               naam={product.naam}
-              buffer={
+              minimumVoorraad={
                 product.buffers[
                   vestiging
                 ]

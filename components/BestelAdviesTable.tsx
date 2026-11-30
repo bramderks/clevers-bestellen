@@ -27,7 +27,7 @@ export default function BestelAdviesTable({
             </th>
 
             <th className="p-3 text-center">
-              Buffer
+              Minimumvoorraad
             </th>
 
             <th className="p-3 text-center">
@@ -51,7 +51,7 @@ export default function BestelAdviesTable({
               </td>
 
               <td className="text-center">
-                {regel.buffer}
+                {regel.minimumVoorraad}
               </td>
 
               <td className="text-center text-lg font-bold text-green-700">

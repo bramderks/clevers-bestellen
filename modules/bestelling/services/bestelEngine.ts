@@ -10,7 +10,7 @@ export function berekenBestelling(
     .map((product) => {
       const artikel = artikelen.find((a) => a.id === product.id);
       const geteld = artikel?.aantal ?? 0;
-      const buffer = product.buffers[vestiging] ?? 0;
+      const minimumVoorraad = product.buffers[vestiging] ?? 0;
 
       return {
         id: product.id,
@@ -21,8 +21,8 @@ export function berekenBestelling(
         bestelGroep: product.bestelGroep,
         volgorde: product.volgorde,
         geteld,
-        buffer,
-        bestellen: Math.max(0, buffer - geteld),
+        minimumVoorraad,
+        bestellen: Math.max(0, minimumVoorraad - geteld),
       };
     })
     .sort((a, b) => {
