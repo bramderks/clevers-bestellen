@@ -99,7 +99,7 @@ export default function TelForm({ vestiging }: Props) {
     const nieuweSmaken = reguliereErpProducten
       .filter((product) => product.actief && !bekendeNamen.has(normaliseerNaam(product.naam)))
       .map((product, index) => ({
-        id: `erp-${normaliseerNaam(product.naam).replace(/\\s+/g, "-")}`,
+        id: `erp-${normaliseerNaam(product.naam).replace(/\s+/g, "-")}`,
         naam: product.naam,
         categorie: "ijs" as const,
         telCategorie: "zachtlopers" as const,
