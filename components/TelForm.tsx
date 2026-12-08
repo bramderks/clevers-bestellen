@@ -81,7 +81,7 @@ export default function TelForm({ vestiging }: Props) {
         const telCategorie = groepen[product.categorie];
         if (!telCategorie) return null;
         const isDrooggoed = telCategorie === "drooggoed" || telCategorie === "softijs";
-        const id = `erp-${normaliseerNaam(product.naam).replace(/\\s+/g, "-")}`;
+        const id = `erp-${normaliseerNaam(product.naam).replace(/\s+/g, "-")}`;
         return {
           id,
           naam: product.naam,
