@@ -3,13 +3,25 @@ import type {
   BestelRegel,
   ControleBestelling,
   Product,
+  TelCategorie,
   Vestiging,
 } from "@/types";
 
-function maakRegel(
-  advies: BestelAdvies,
-  product: Product
-): BestelRegel {
+const GROEPEN: TelCategorie[] = ["ijs", "speciaal-ijs", "slagroom", "softijs", "drooggoed"];
+
+function maakRegel(advies: BestelAdvies): BestelRegel {
+  const product: Product = {
+    id: advies.id,
+    naam: advies.naam,
+    categorie: advies.categorie,
+    telCategorie: advies.telCategorie,
+    bestelBij: advies.bestelBij,
+    bestelGroep: advies.bestelGroep,
+    buffers: { roermond: advies.minimumVoorraad, nijmegen: advies.minimumVoorraad },
+    volgorde: advies.volgorde,
+    actief: true,
+    alternatieveNamen: advies.alternatieveNamen ?? [],
+  };
   return {
     product,
     geteld: advies.geteld,
@@ -18,138 +30,24 @@ function maakRegel(
   };
 }
 
-export function getControleBestelling(
-  advies: BestelAdvies[],
-  vestiging: Vestiging
-): ControleBestelling {
-  const ijsBestelling: BestelRegel[] = [];
-  const drooggoedBestelling: BestelRegel[] = [];
+export function getControleBestelling(advies: BestelAdvies[], _vestiging: Vestiging): ControleBestelling {
+  const perHoofdgroep = Object.fromEntries(
+    GROEPEN.map((groep) => [groep, [] as BestelRegel[]]),
+  ) as Record<TelCategorie, BestelRegel[]>;
 
-  let speciaalsmaken:
-    | BestelRegel
-    | null = null;
+  const alleRegels = advies.map(maakRegel);
+  for (const regel of alleRegels) perHoofdgroep[regel.product.telCategorie].push(regel);
 
-  let slagroom:
-    | BestelRegel
-    | null = null;
-
-  for (const regel of advies) {
-    const product: Product = {
-      id: regel.id,
-      naam: regel.naam,
-
-      categorie:
-        regel.categorie,
-
-      bestelBij:
-        regel.bestelBij,
-
-      bestelGroep:
-        regel.bestelGroep,
-
-      buffers: {
-        roermond:
-          regel.minimumVoorraad,
-        nijmegen:
-          regel.minimumVoorraad,
-      },
-
-      telCategorie:
-        regel.id === "speciaalsmaken"
-          ? "speciaalsmaken"
-          : regel.bestelGroep === "drooggoed"
-            ? "drooggoed"
-            : "hardlopers",
-
-      volgorde:
-        regel.volgorde,
-
-      actief: true,
-
-      alternatieveNamen: [],
-    };
-
-    const controleRegel =
-      maakRegel(
-        regel,
-        product
-      );
-
-    if (
-      regel.id ===
-      "speciaalsmaken"
-    ) {
-      speciaalsmaken =
-        controleRegel;
-
-      continue;
-    }
-
-    if (
-      regel.id ===
-      "slagroom"
-    ) {
-      slagroom =
-        controleRegel;
-
-      continue;
-    }
-
-    if (
-      regel.bestelGroep ===
-      "ijs"
-    ) {
-      ijsBestelling.push(
-        controleRegel
-      );
-    } else {
-      drooggoedBestelling.push(
-        controleRegel
-      );
-    }
-  }
-
-  ijsBestelling.sort(
-    (a, b) =>
-      a.product.naam.localeCompare(
-        b.product.naam,
-        "nl"
-      )
-  );
-
-  drooggoedBestelling.sort(
-    (a, b) =>
-      a.product.naam.localeCompare(
-        b.product.naam,
-        "nl"
-      )
-  );
+  const ijsBestelling = alleRegels.filter((regel) => regel.product.bestelGroep === "ijs");
+  const drooggoedBestelling = alleRegels.filter((regel) => regel.product.bestelGroep === "drooggoed");
 
   return {
     ijsBestelling,
-
-    speciaalsmaken,
-
-    slagroom,
-
+    speciaalsmaken: null,
+    slagroom: null,
     drooggoedBestelling,
-
-    totaalIJs:
-      ijsBestelling.reduce(
-        (totaal, regel) =>
-          totaal +
-          regel.bestellen,
-        0
-      ) +
-      (speciaalsmaken?.bestellen ??
-        0),
-
-    totaalDrooggoed:
-      drooggoedBestelling.reduce(
-        (totaal, regel) =>
-          totaal +
-          regel.bestellen,
-        0
-      ),
+    perHoofdgroep,
+    totaalIJs: ijsBestelling.reduce((totaal, regel) => totaal + regel.bestellen, 0),
+    totaalDrooggoed: drooggoedBestelling.reduce((totaal, regel) => totaal + regel.bestellen, 0),
   };
 }
