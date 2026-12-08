@@ -1,4 +1,4 @@
-export type TelCategorie = "hardlopers" | "middenlopers" | "zachtlopers" | "speciaalsmaken" | "drooggoed";
+export type TelCategorie = "ijs" | "speciaal-ijs" | "slagroom" | "softijs" | "drooggoed";
 export type BestelBij = "ijskeuken" | "drooggoed";
 export type BestelGroep = "ijs" | "drooggoed";
 export type Vestiging = "roermond" | "nijmegen";
