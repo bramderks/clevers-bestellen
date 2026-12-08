@@ -69,7 +69,7 @@ export default function TelForm({ vestiging }: Props) {
   }, [vestiging]);
 
   const productenVoorVestiging = useMemo(() => {
-    const reguliereErpProducten = erpProducten.filter((product) => product.categorie === "Schepijs");
+    const reguliereErpProducten = erpProducten.filter((product) => product.categorie === "IJs");
     const speciaalMinimum = erpProducten
       .filter((product) => product.categorie === "Speciaal ijs" && product.actief)
       .reduce((totaal, product) => totaal + Math.max(0, Number(product.minimumVoorraad ?? 0)), 0);
