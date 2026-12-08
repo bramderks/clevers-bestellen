@@ -4,10 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import type { Vestiging } from "@/types";
-import { producten } from "@/data/producten";
 import TelCategorie from "./TelCategorie";
 import ControlePagina from "./ControlePagina";
-import SpeciaalsmakenTeller from "./SpeciaalsmakenTeller";
 import TelHeader from "@/components/tellen/TelHeader";
 import TelNavigatie from "@/components/tellen/TelNavigatie";
 import { berekenBestelling } from "@/modules/bestelling/services/bestelEngine";
@@ -69,49 +67,39 @@ export default function TelForm({ vestiging }: Props) {
   }, [vestiging]);
 
   const productenVoorVestiging = useMemo(() => {
-    const reguliereErpProducten = erpProducten.filter((product) => product.categorie === "IJs");
-    const speciaalMinimum = erpProducten
-      .filter((product) => product.categorie === "Speciaal ijs" && product.actief)
-      .reduce((totaal, product) => totaal + Math.max(0, Number(product.minimumVoorraad ?? 0)), 0);
+    const groepen: Record<string, "ijs" | "speciaal-ijs" | "slagroom" | "softijs" | "drooggoed"> = {
+      "IJs": "ijs",
+      "Speciaal ijs": "speciaal-ijs",
+      "Slagroom": "slagroom",
+      "Softijs": "softijs",
+      "Drooggoed": "drooggoed",
+    };
 
-    const bestaandeProducten = producten.map((product) => {
-      const namen = [product.naam, ...(product.alternatieveNamen ?? [])].map(normaliseerNaam);
-      const match = erpProducten.find((item) => namen.includes(normaliseerNaam(item.naam)));
-      if (product.id === "speciaalsmaken") {
+    return erpProducten
+      .filter((product) => product.actief)
+      .map((product, index) => {
+        const telCategorie = groepen[product.categorie];
+        if (!telCategorie) return null;
+        const isDrooggoed = telCategorie === "drooggoed" || telCategorie === "softijs";
+        const id = `erp-${normaliseerNaam(product.naam).replace(/\\s+/g, "-")}`;
         return {
-          ...product,
-          actief: erpProducten.some((item) => item.categorie === "Speciaal ijs" && item.actief),
-          buffers: { ...product.buffers, [vestiging]: speciaalMinimum },
+          id,
+          naam: product.naam,
+          categorie: isDrooggoed ? "drooggoed" as const : "ijs" as const,
+          telCategorie,
+          bestelBij: isDrooggoed ? "drooggoed" as const : "ijskeuken" as const,
+          bestelGroep: isDrooggoed ? "drooggoed" as const : "ijs" as const,
+          buffers: {
+            roermond: Number(product.minimumVoorraad ?? 0),
+            nijmegen: Number(product.minimumVoorraad ?? 0),
+          },
+          volgorde: index,
+          actief: true,
+          alternatieveNamen: [product.naam],
         };
-      }
-      if (!match) return product;
-      return {
-        ...product,
-        naam: match.naam,
-        actief: match.actief,
-        buffers: { ...product.buffers, [vestiging]: Number(match.minimumVoorraad ?? 0) },
-      };
-    });
-
-    const bekendeNamen = new Set(producten.flatMap((product) =>
-      [product.naam, ...(product.alternatieveNamen ?? [])].map(normaliseerNaam),
-    ));
-    const nieuweSmaken = reguliereErpProducten
-      .filter((product) => product.actief && !bekendeNamen.has(normaliseerNaam(product.naam)))
-      .map((product, index) => ({
-        id: `erp-${normaliseerNaam(product.naam).replace(/\s+/g, "-")}`,
-        naam: product.naam,
-        categorie: "ijs" as const,
-        telCategorie: "zachtlopers" as const,
-        bestelBij: "ijskeuken" as const,
-        bestelGroep: "ijs" as const,
-        buffers: { roermond: Number(product.minimumVoorraad ?? 1), nijmegen: Number(product.minimumVoorraad ?? 1) },
-        volgorde: 500 + index,
-        actief: true,
-        alternatieveNamen: [product.naam],
-      }));
-    return [...bestaandeProducten, ...nieuweSmaken];
-  }, [erpProducten, vestiging]);
+      })
+      .filter((product): product is NonNullable<typeof product> => product !== null);
+  }, [erpProducten]);
 
   function wijzig(id: string, waarde: number) {
     setTelling((vorige) => ({ ...vorige, [id]: waarde }));
@@ -138,12 +126,10 @@ export default function TelForm({ vestiging }: Props) {
 
   const controleStap = stap === stappen.length;
   const huidigeStap = controleStap ? null : stappen[stap];
-  const huidigeProducten = controleStap || huidigeStap?.key === "speciaalsmaken"
+  const huidigeProducten = controleStap
     ? []
-    : (vestiging === "nijmegen"
-      ? productenVoorVestiging.filter((product) => huidigeStap?.key === "regulier" ? product.categorie === "ijs" && product.telCategorie !== "speciaalsmaken" : product.categorie === "drooggoed")
-      : productenVoorVestiging.filter((product) => product.telCategorie === huidigeStap?.key))
-      .filter((product) => product.actief)
+    : productenVoorVestiging
+      .filter((product) => product.telCategorie === huidigeStap?.key)
       .sort((a, b) => a.volgorde - b.volgorde);
 
   function volgende() {
@@ -192,24 +178,13 @@ export default function TelForm({ vestiging }: Props) {
       />
 
       {!controleStap ? (
-        huidigeStap?.key === "speciaalsmaken" ? (
-          <SpeciaalsmakenTeller
-            waarde={telling.speciaalsmaken ?? 0}
-            onChange={(waarde) => wijzig("speciaalsmaken", waarde)}
-            slagroom={telling.slagroom ?? 0}
-            onSlagroomChange={(waarde) => wijzig("slagroom", waarde)}
-            minimumSpeciaalsmaken={productenVoorVestiging.find((product) => product.id === "speciaalsmaken")?.buffers[vestiging] ?? 0}
-            minimumSlagroom={productenVoorVestiging.find((product) => product.id === "slagroom")?.buffers[vestiging] ?? 0}
-          />
-        ) : (
-          <TelCategorie
-            titel={huidigeStap!.titel}
-            producten={huidigeProducten}
-            telling={telling}
-            vestiging={vestiging}
-            onChange={wijzig}
-          />
-        )
+        <TelCategorie
+          titel={huidigeStap!.titel}
+          producten={huidigeProducten}
+          telling={telling}
+          vestiging={vestiging}
+          onChange={wijzig}
+        />
       ) : (
         <ControlePagina
           controleBestelling={controleBestelling}
