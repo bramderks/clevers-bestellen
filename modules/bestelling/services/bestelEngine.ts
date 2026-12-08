@@ -17,6 +17,7 @@ export function berekenBestelling(
         naam: product.naam,
         alternatieveNamen: product.alternatieveNamen,
         categorie: product.categorie,
+        telCategorie: product.telCategorie,
         bestelBij: product.bestelBij,
         bestelGroep: product.bestelGroep,
         volgorde: product.volgorde,
@@ -26,9 +27,7 @@ export function berekenBestelling(
       };
     })
     .sort((a, b) => {
-      if (a.bestelGroep !== b.bestelGroep) {
-        return a.bestelGroep.localeCompare(b.bestelGroep);
-      }
+      if (a.telCategorie !== b.telCategorie) return a.telCategorie.localeCompare(b.telCategorie);
       return a.volgorde - b.volgorde;
     });
 }
