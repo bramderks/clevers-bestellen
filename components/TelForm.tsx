@@ -59,6 +59,7 @@ export default function TelForm({ vestiging }: Props) {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error ?? "Minimumvoorraden konden niet uit het ERP worden opgehaald.");
         const catalogus: ErpProduct[] = Array.isArray(data.producten) ? data.producten : [];
+        if (catalogus.length === 0) throw new Error("Het ERP heeft geen producten teruggegeven voor deze vestiging.");
         if (actief) setErpProducten(catalogus);
       })
       .catch((error) => { if (actief) setMinimumenFout(error instanceof Error ? error.message : "Minimumvoorraden ophalen mislukt."); })
@@ -87,7 +88,7 @@ export default function TelForm({ vestiging }: Props) {
           naam: product.naam,
           categorie: isDrooggoed ? "drooggoed" as const : "ijs" as const,
           telCategorie,
-          bestelBij: isDrooggoed ? "drooggoed" as const : "ijskeuken" as const,
+          bestelBij: "ijskeuken" as const,
           bestelGroep: isDrooggoed ? "drooggoed" as const : "ijs" as const,
           buffers: {
             roermond: Number(product.minimumVoorraad ?? 0),
