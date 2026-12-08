@@ -23,6 +23,7 @@ export interface BestelAdvies {
   naam: string;
   alternatieveNamen?: string[];
   categorie: Product["categorie"];
+  telCategorie: TelCategorie;
   bestelBij: Product["bestelBij"];
   bestelGroep: Product["bestelGroep"];
   volgorde: number;
@@ -36,6 +37,7 @@ export interface ControleBestelling {
   speciaalsmaken: BestelRegel | null;
   slagroom: BestelRegel | null;
   drooggoedBestelling: BestelRegel[];
+  perHoofdgroep: Record<TelCategorie, BestelRegel[]>;
   totaalIJs: number;
   totaalDrooggoed: number;
 }
